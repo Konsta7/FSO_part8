@@ -103,6 +103,7 @@ let books = [
 const typeDefs = /* GraphQL */ `
 
   type Book {
+    id: ID!
     title: String!
     published: Int!
     author: String!
@@ -110,6 +111,7 @@ const typeDefs = /* GraphQL */ `
   }
 
   type Author {
+    id: ID!
     name: String!
     born: Int
     bookCount: Int!

@@ -1,8 +1,40 @@
+import { useQuery , useMutation} from "@apollo/client/react"
+import { ALL_AUTHORS, EDIT_AUTHOR } from "../queries"
+import { useState } from "react"
+
 const Authors = (props) => {
+  const [name, setName] = useState('')
+  const [born, setBorn] = useState('')
+  const result = useQuery(ALL_AUTHORS, {
+    skip: !props.show,
+  })
+
+  const [editAuthor] = useMutation(EDIT_AUTHOR, {
+    refetchQueries: [{ query: ALL_AUTHORS }],
+    onCompleted: (data) => {
+      if (!data.editAuthor) {
+        console.log('Author not found')
+      }
+    }
+  })
+
   if (!props.show) {
     return null
   }
-  const authors = []
+
+  if (result.loading) {
+    return <p>Loading authors...</p>
+  }
+
+
+  const submit = async (event) => {
+    event.preventDefault()
+
+    await editAuthor({ variables: {name, setBornTo: Number(born)} } )
+
+    setName('')
+    setBorn('')
+  }
 
   return (
     <div>
@@ -14,7 +46,7 @@ const Authors = (props) => {
             <th>born</th>
             <th>books</th>
           </tr>
-          {authors.map((a) => (
+          {result.data.allAuthors.map((a) => (
             <tr key={a.id}>
               <td>{a.name}</td>
               <td>{a.born}</td>
@@ -23,6 +55,23 @@ const Authors = (props) => {
           ))}
         </tbody>
       </table>
+      <h2>set birthyear</h2>
+      <form onSubmit={submit}>
+        <label>
+          name
+          <select value={name} onChange={({ target }) => setName(target.value)} required>
+            <option value="" disabled>Select author</option>
+            {result.data.allAuthors.map((a) => (
+              <option key={a.id} value={a.name}>{a.name}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          born
+          <input value={born} onChange={({ target }) => setBorn(target.value)}/>
+        </label>
+        <button type="submit">update author</button>
+      </form>
     </div>
   )
 }
