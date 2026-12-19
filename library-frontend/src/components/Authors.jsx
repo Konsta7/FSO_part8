@@ -26,6 +26,13 @@ const Authors = (props) => {
     return <p>Loading authors...</p>
   }
 
+  if (result.error) {
+    return <p>Could not load authors: {result.error.message}</p>
+  }
+
+  if (!result.data) {
+    return <p>No author data available.</p>
+  }
 
   const submit = async (event) => {
     event.preventDefault()

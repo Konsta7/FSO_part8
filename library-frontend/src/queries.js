@@ -17,7 +17,12 @@ export const ALL_BOOKS = gql `
       id
       title
       published
-      author
+      author {
+        id
+        name
+        born
+        bookCount
+      }
       genres
     }
   }
@@ -32,7 +37,10 @@ export const ADD_BOOK = gql `
     addBook(title: $title, published: $published, author: $author, genres: $genres) {
       title
       published
-      author
+      author {
+        id
+        name
+      }
       genres
     }
   }

@@ -17,7 +17,12 @@ const query = gql`
     allBooks {
       title
       published
-      author
+      author {
+        id
+        name
+        born
+        bookCount
+      }
       genres
     }
   }
