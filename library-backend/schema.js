@@ -30,6 +30,7 @@ const typeDefs = /* GraphQL */ `
     bookCount: Int!
     authorCount: Int! 
     allBooks(author: String, genre: String): [Book!]!
+    filteredBooks(genre: String): [Book!]!
     allAuthors: [Author!]!
     me: User
   }

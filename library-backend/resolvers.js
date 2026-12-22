@@ -12,20 +12,23 @@ const resolvers = {
     allBooks: async (root, args) => {
       const filters = {}
 
-      if (args.author) {
-        const author = await Author.findOne({ name: args.author })
-        if (!author) {
-          return []
-        }
-        filters.author = author._id
-      }
-
       if (args.genre) {
         filters.genres = args.genre
       }
 
       return Book.find(filters)
     },
+    filteredBooks: async (root, args, context) => {
+      if (!context.currentUser) {
+        throw new GraphQLError('not authenticated', {
+          extensions: {
+            code: 'UNAUTHENTICATED',
+          }
+        })
+      }
+
+      return Book.find({ genres: context.currentUser.favoriteGenre })
+    }, 
     allAuthors: async () => Author.find({}),
     me: (root, args, context) => {
         return context.currentUser
@@ -156,20 +159,20 @@ const resolvers = {
     },
     login: async (root, args) => {
         const user = await User.findOne({ username: args.username })
-
+        console.log('1')
         if ( !user || args.password !== 'secret' ) {
-        throw new GraphQLError('wrong credentials', {
+        throw new GraphQLError('login failed, wrong credentials', {
             extensions: {
             code: 'BAD_USER_INPUT'
             }
         })        
         }
-
+        console.log('2')
         const userForToken = {
           username: user.username,
           id: user._id,
         }
-
+        console.log('3')
         return { value: jwt.sign(userForToken, process.env.JWT_SECRET) }
     },
     _resetDatabase: async () => {

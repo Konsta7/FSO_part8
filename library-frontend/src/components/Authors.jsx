@@ -2,11 +2,11 @@ import { useQuery , useMutation} from "@apollo/client/react"
 import { ALL_AUTHORS, EDIT_AUTHOR } from "../queries"
 import { useState } from "react"
 
-const Authors = (props) => {
+const Authors = ({ show, token}) => {
   const [name, setName] = useState('')
   const [born, setBorn] = useState('')
   const result = useQuery(ALL_AUTHORS, {
-    skip: !props.show,
+    skip: !show,
   })
 
   const [editAuthor] = useMutation(EDIT_AUTHOR, {
@@ -18,7 +18,7 @@ const Authors = (props) => {
     }
   })
 
-  if (!props.show) {
+  if (!show) {
     return null
   }
 
@@ -62,23 +62,28 @@ const Authors = (props) => {
           ))}
         </tbody>
       </table>
-      <h2>set birthyear</h2>
-      <form onSubmit={submit}>
-        <label>
-          name
-          <select value={name} onChange={({ target }) => setName(target.value)} required>
-            <option value="" disabled>Select author</option>
-            {result.data.allAuthors.map((a) => (
-              <option key={a.id} value={a.name}>{a.name}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          born
-          <input value={born} onChange={({ target }) => setBorn(target.value)}/>
-        </label>
-        <button type="submit">update author</button>
-      </form>
+      {token ?(
+        <>
+          <h2>set birthyear</h2>
+          <form onSubmit={submit}>
+            <label>
+              name
+              <select name="name" value={name} onChange={({ target }) => setName(target.value)} required>
+                <option value="" disabled>Select author</option>
+                {result.data.allAuthors.map((a) => (
+                  <option key={a.id} value={a.name}>{a.name}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              born
+              <input value={born} onChange={({ target }) => setBorn(target.value)}/>
+            </label>
+            <button type="submit">update author</button>
+          </form>
+        </>
+        ) : null
+      }
     </div>
   )
 }
